@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analysis</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dashboard-container">
+
+    <div class="sidebar">
+        <h2>Admin</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="create_survey.html">Create Survey</a>
+        <a href="create_poll.html">Create Poll</a>
+        <a href="responses.html">Responses</a>
+        <a href="analysis.html" class="active">Analysis</a>
+    </div>
+
+    <!-- FIXED HERE -->
+    <div class="main-content">
+        <h2>Graphical Analysis</h2>
+
+        <div class="chart-box">
+            <canvas id="surveyChart"></canvas>
+        </div>
+
+        <div class="chart-box">
+            <canvas id="pollChart"></canvas>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Minimal inline styles if style.css is missing */
+        body.dashboard-container {
+            display: flex;
+            font-family: Arial, sans-serif;
+        }
+        .sidebar {
+            width: 200px;
+            background: #333;
+            color: white;
+            height: 100vh;
+            padding: 20px;
+        }
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 10px 0;
+            text-decoration: none;
+        }
+        .sidebar a.active {
+            background: #555;
+        }
+        .sidebar a.logout {
+            margin-top: 20px;
+            color: #ff4d4d;
+        }
+        .main-content {
+            flex: 1;
+            padding: 30px;
+        }
+        .cards {
+            display: flex;
+            gap: 20px;
+        }
+        .card {
+            flex: 1;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            color: white;
+        }
+        .big-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        button {
+            padding: 10px 15px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2 class="logo">Admin Panel</h2>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="create_survey.html">Create Survey</a>
+        <a href="create_poll.html">Create Poll</a>
+        <a href="responses.html">Responses</a>
+        <a href="analysis.html">Analysis</a>
+        <a href="login.html" class="logout" id="logoutBtn">Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <h1>Welcome, Admin!</h1>
+
+        <!-- Dashboard Cards -->
+        <div class="cards">
+            <div class="card" style="background:#4caf50;">
+                <h2>Total Surveys</h2>
+                <span id="surveyCount" class="big-number">0</span>
+            </div>
+
+            <div class="card" style="background:#2196f3;">
+                <h2>Total Polls</h2>
+                <span id="pollCount" class="big-number">0</span>
+            </div>
+
+            <div class="card" style="background:#ff5722;">
+                <h2>Total Responses</h2>
+                <span id="responseCount" class="big-number">0</span>
+            </div>
+        </div>
+
+        <!-- Share Buttons -->
+        <div style="margin-top:25px;">
+            <button onclick="shareLatestSurvey()">Share Latest Survey via WhatsApp</button>
+            <button onclick="shareLatestPoll()">Share Latest Poll via WhatsApp</button>
+        </div>
+    </div>
+
+    <script>
+        // Check login
+        if (!localStorage.getItem("isLoggedIn")) {
+            window.location.href = "login.html"; // redirect if not logged in
+        }
+
+        const API = "http://localhost:5000";
+
+        // Fetch responses and calculate counts
+        async function loadDashboardStats() {
+            try {
+                const res = await fetch(`${API}/responses`);
+                const data = await res.json();
+
+                // Count surveys and polls
+                const surveySet = new Set();
+                const pollSet = new Set();
+                data.forEach(item => {
+                    if (item.type === "Survey") surveySet.add(item.title);
+                    if (item.type === "Poll") pollSet.add(item.title);
+                });
+
+                document.getElementById("surveyCount").textContent = surveySet.size;
+                document.getElementById("pollCount").textContent = pollSet.size;
+                document.getElementById("responseCount").textContent = data.length;
+
+            } catch (err) {
+                console.error("Error loading dashboard stats:", err);
+            }
+        }
+
+        loadDashboardStats();
+
+        // Share Latest Survey
+        function shareLatestSurvey() {
+            const link = localStorage.getItem("latestSurveyLink");
+            if (!link) return alert("No survey available to share!");
+            window.open(`https://wa.me/?text=${encodeURIComponent(link)}`);
+        }
+
+        // Share Latest Poll
+        function shareLatestPoll() {
+            const link = localStorage.getItem("latestPollLink");
+            if (!link) return alert("No poll available to share!");
+            window.open(`https://wa.me/?text=${encodeURIComponent(link)}`);
+        }
+
+        // Logout
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.removeItem("isLoggedIn");
+            window.location.href = "login.html";
+        });
+    </script>
+
+</body>
+</html>

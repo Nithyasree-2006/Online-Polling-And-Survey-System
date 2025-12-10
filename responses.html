@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Responses</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Admin</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="create_survey.html">Create Survey</a>
+        <a href="create_poll.html">Create Poll</a>
+        <a href="responses.html" class="active">Responses</a>
+        <a href="analysis.html">Analysis</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <h2 style="margin-bottom: 20px;">All Responses</h2>
+
+        <div class="table-box">
+            <table class="response-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Title / Question</th>
+                        <th>User Response</th>
+                        <th>Date</th>
+                        <th>Total Responses</th>
+                    </tr>
+                </thead>
+                <tbody id="responseTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://localhost:5000";
+
+        async function loadResponses() {
+            try {
+                const res = await fetch(`${API}/responses`);
+                const data = await res.json();
+
+                const tbody = document.getElementById("responseTable");
+                tbody.innerHTML = "";
+
+                data.forEach(resp => {
+                    const tr = document.createElement("tr");
+
+                    tr.innerHTML = `
+                        <td>${resp.type}</td>
+                        <td>${resp.title}</td>
+                        <td>${resp.response}</td>
+                        <td>${new Date(resp.date).toLocaleDateString()}</td>
+                        <td>${resp.totalResponses}</td>
+                    `;
+
+                    tbody.appendChild(tr);
+                });
+
+            } catch (err) {
+                console.error("Error loading responses:", err);
+            }
+        }
+
+        loadResponses();
+    </script>
+</body>
+</html>

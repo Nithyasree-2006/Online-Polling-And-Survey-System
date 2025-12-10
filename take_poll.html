@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Take Poll</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .poll-container {
+            background: white;
+            width: 450px;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0px 4px 20px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 16px;
+            border: none;
+            background: #4a90e2;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .option-btn:hover {
+            background: #3579c7;
+        }
+
+        .voice-btn {
+            background: #28a745;
+            color: white;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .voice-btn:hover {
+            background: #1f7e34;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="poll-container">
+    <h2 id="pollQuestion">Loading...</h2>
+
+    <div id="optionsArea"></div>
+
+    <button class="voice-btn" onclick="readPoll()">🔊 Read Poll</button>
+</div>
+
+<script>
+    const API = "http://localhost:5000";
+
+    // Extract poll ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const pollId = urlParams.get("id");
+
+    // Load poll data
+    fetch(`${API}/poll/${pollId}`)
+        .then(res => res.json())
+        .then(poll => {
+            document.getElementById("pollQuestion").textContent = poll.question;
+
+            const optionsArea = document.getElementById("optionsArea");
+            optionsArea.innerHTML = "";
+
+            poll.options.forEach((op, index) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+
+                // FIX: show text instead of [object Object]
+                btn.textContent = op.text || op;
+
+                btn.onclick = () => submitVote(op.text || op);
+
+                optionsArea.appendChild(btn);
+            });
+        });
+
+    // Submit response
+    function submitVote(answer) {
+        fetch(`${API}/poll/response`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                pollId,
+                answer
+            })
+        }).then(() => {
+            alert("Thanks for your response!");
+        });
+    }
+
+    // Voice reading
+    function readPoll() {
+        let question = document.getElementById("pollQuestion").textContent;
+
+        let optionButtons = document.querySelectorAll(".option-btn");
+        let optionTexts = [...optionButtons].map(btn => btn.textContent);
+
+        let textToSpeak = question + ". Options are: " + optionTexts.join(", ");
+
+        let speech = new SpeechSynthesisUtterance(textToSpeak);
+        speech.lang = "en-US";
+        speech.rate = 1;
+        speech.pitch = 1;
+
+        speechSynthesis.speak(speech);
+    }
+</script>
+
+</body>
+</html>

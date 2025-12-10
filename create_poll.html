@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Poll</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2 class="logo">Admin</h2>
+        <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="create_survey.html">Create Survey</a></li>
+            <li><a href="create_poll.html" class="active">Create Poll</a></li>
+            <li><a href="responses.html">Responses</a></li>
+            <li><a href="analysis.html">Analysis</a></li>
+            <li><a href="login.html">Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <h1>Create Poll</h1>
+
+        <div class="poll-box">
+
+            <label>Poll Question:</label>
+            <input type="text" id="pollQuestion" placeholder="Enter poll question">
+
+            <!-- ✅ Added Poll Description + Voice Button -->
+            <label>Poll Description:</label>
+            <textarea id="pollDescription" placeholder="Enter poll description"></textarea>
+
+            <button class="voice-btn" onclick="speakDescription()">🔊 Speak Description</button>
+            <!-- ✅ End added section -->
+
+            <h3>Options:</h3>
+            <div id="optionsList"></div>
+
+            <button class="add-btn" onclick="addOption()">+ Add Option</button>
+
+            <h3>Choose Sticker / Emoji:</h3>
+            <input type="text" id="sticker" placeholder="😊 😎 🎉 ❤️">
+
+            <br><br>
+            <button class="submit-btn" onclick="submitPoll()">Create Poll</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <!-- Voice Script -->
+    <script>
+        function speakDescription() {
+            let text = document.getElementById("pollDescription").value.trim();
+
+            if (text === "") {
+                alert("Please enter a description to speak.");
+                return;
+            }
+
+            let speech = new SpeechSynthesisUtterance();
+            speech.text = text;
+            speech.rate = 1;
+            speech.pitch = 1;
+            speech.lang = "en-US";
+
+            window.speechSynthesis.speak(speech);
+        }
+    </script>
+
+    <!-- SHARE POLL FUNCTION -->
+    <script>
+        function sharePoll(pollId) {
+            const link = `http://localhost:5000/take_poll.html?id=${pollId}`;
+            localStorage.setItem("latestPollLink", link);
+            window.location.href = "dashboard.html";
+        }
+    </script>
+
+</body>
+</html>

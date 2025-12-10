@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Survey</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-container">
+
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2 class="logo">Admin</h2>
+        <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="create_survey.html" class="active">Create Survey</a></li>
+            <li><a href="create_poll.html">Create Poll</a></li>
+            <li><a href="responses.html">Responses</a></li>
+            <li><a href="analysis.html">Analysis</a></li>
+            <li><a href="login.html">Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <h1>Create Survey</h1>
+
+        <div class="survey-box">
+            <label>Survey Title:</label>
+            <input type="text" id="surveyTitle" placeholder="Enter survey title">
+
+            <h3>Questions:</h3>
+            <div id="questionList"></div>
+
+            <button class="add-btn" onclick="addQuestion()">+ Add Question</button>
+
+            <br><br>
+
+            <button class="submit-btn" onclick="submitSurvey()">Create Survey</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <!-- WhatsApp SHARE FUNCTION -->
+    <script>
+        function shareSurvey(surveyId) {
+    const link = `http://localhost:5000/take_survey.html?id=${surveyId}`;
+
+    localStorage.setItem("latestSurveyLink", link);
+
+    window.location.href = "dashboard.html";
+}
+
+    </script>
+
+</body>
+</html>

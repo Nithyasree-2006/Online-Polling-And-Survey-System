@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Take Survey</title>
+</head>
+<body>
+    <h2 id="surveyTitle"></h2>
+    <div id="questions"></div>
+
+    <button onclick="submitResponse()">Submit</button>
+
+<script>
+const API = "http://localhost:5000";
+const params = new URLSearchParams(window.location.search);
+const surveyId = params.get("id");
+
+// Load Survey
+fetch(`${API}/survey/${surveyId}`)
+    .then(res => res.json())
+    .then(survey => {
+        document.getElementById("surveyTitle").innerText = survey.title;
+
+        const qDiv = document.getElementById("questions");
+        survey.questions.forEach((q, index) => {
+            qDiv.innerHTML += `
+                <p>${q}</p>
+                <input type="text" id="q${index}">
+            `;
+        });
+    });
+
+function submitResponse() {
+    const answers = [];
+    document.querySelectorAll("input").forEach(inp => answers.push(inp.value));
+
+    fetch(`${API}/response/survey`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            type: "survey",
+            surveyId,
+            answers
+        })
+    }).then(() => {
+        alert("Response Submitted!");
+    });
+}
+</script>
+
+</body>
+</html>
